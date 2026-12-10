@@ -1,0 +1,18 @@
+{
+  "name": "multitasking",
+  "description": "Skills for people running several Claude Code windows at once",
+  "owner": {
+    "name": "Zjl"
+  },
+  "plugins": [
+    {
+      "name": "multitasking",
+      "description": "Plain-language restatement and window catch-up commands for running several Claude Code sessions in parallel",
+      "author": {
+        "name": "Zjl"
+      },
+      "category": "productivity",
+      "source": "./"
+    }
+  ]
+}

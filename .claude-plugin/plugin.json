@@ -1,0 +1,8 @@
+{
+  "name": "multitasking",
+  "version": "0.1.0",
+  "description": "Plain-language restatement and window catch-up commands for running several Claude Code sessions in parallel",
+  "author": {
+    "name": "Zjl"
+  }
+}
