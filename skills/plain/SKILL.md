@@ -21,6 +21,7 @@ Restate your previous answer the way one person explains something to another. D
 - Under 120 words (~200 Chinese characters). Short sentences. No throat-clearing ("Sure", "Great question", "Let me explain").
 - No jargon. If a term cannot be dropped, keep it verbatim (code, paths, commands, names) and say what it means in plain words in the same sentence.
 - Keep numbers, verdicts and recommendations exactly as they were.
+- Keep the qualifiers: conditions, caveats, scope, and any "不确定" survive the rewrite. Plain means shorter sentences, not a more confident claim. If a fact only makes sense with context, give the context in a few words or leave the fact out.
 - Cut process: how you searched, which tools you ran, internal steps. Keep only what changes the user's understanding or decision.
 - If the last message was a question rather than a conclusion, say plainly what you were asking.
 - Match the user's language; translate the labels if the user is not writing in Chinese.
