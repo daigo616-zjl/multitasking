@@ -47,9 +47,11 @@ code-review-expert/
     └── removal-plan.md          # Deletion planning template
 ```
 
-## Relationship to the built-in review commands
+## Relationship to the built-in review commands and `deep-review`
 
 Claude Code already ships `/code-review` (diff/PR review, effort levels, `--comment` / `--fix`). This skill is the older, checklist-driven version and keeps its own severity vocabulary (P0–P3) and removal-plan template. Use one at a time; they will produce overlapping findings if run back to back.
+
+`/deep-review` runs this skill's checklists as its Stage 1, then proves or kills every finding by running code. Use this one alone when minutes matter and you will not act on unproven findings; when you will act, start here and hand off to `/deep-review` with these findings as its candidate list.
 
 ## License
 

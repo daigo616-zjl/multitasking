@@ -1,6 +1,6 @@
 {
   "name": "multitasking",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Plain-language restatement, window catch-up, post-change browser verification, senior-engineer code review, and proven deep review for people running several Claude Code sessions in parallel",
   "author": {
     "name": "Zjl"

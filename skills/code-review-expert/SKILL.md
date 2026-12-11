@@ -144,6 +144,8 @@ Please choose an option or provide specific instructions.
 
 If the user asks to fix and then verify, hand off to `/multitasking:verify-after-build` with the affected journeys as the scope.
 
+If the user will act on what this finds, or the change is going to production, this pass is only the start: hand off to `/multitasking:deep-review`, which takes the findings below as its candidate list and proves or kills each one by running code. Do not run both from scratch — that applies the same checklists twice and counts the same suspects twice.
+
 ## Resources
 
 ### references/
