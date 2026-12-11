@@ -1,7 +1,7 @@
 {
   "name": "multitasking",
-  "version": "0.2.0",
-  "description": "Plain-language restatement, window catch-up, and post-change browser verification for people running several Claude Code sessions in parallel",
+  "version": "0.3.0",
+  "description": "Plain-language restatement, window catch-up, post-change browser verification, and senior-engineer code review for people running several Claude Code sessions in parallel",
   "author": {
     "name": "Zjl"
   }

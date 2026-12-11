@@ -46,6 +46,16 @@ claude plugin install multitasking@multitasking --scope user
 你说"继续"时我会做的事
 ```
 
+### `/multitasking:code-review-expert` — 提交前或开 PR 前，让资深工程师过一遍
+
+审当前 git 改动（含暂存和未跟踪文件），按 P0–P3 分级汇报：架构 / SOLID 违规、死代码和删除计划、安全与并发风险（注入、越权、密钥泄漏、竞态、TOCTOU）、错误处理和性能、边界条件。每条问题都落到 `path:line` 并给出具体触发场景；默认只审不改，问过你之后才动手。
+
+也可以直接说「review 一下我的改动」「开 PR 前帮我看看」。
+
+厂商自上游 [`sanyuan0704/sanyuan-skills`](https://github.com/sanyuan0704/sanyuan-skills)，源码在本仓库 `skills/code-review-expert/` 下，可直接改。改动汇总见 [该 skill 的 README](skills/code-review-expert/README.md)。
+
+> 注意：Claude Code 已内置 `/code-review`，两者都审同一个 diff 时会给出重叠结论，同一次改动跑一个就行。
+
 ### `/multitasking:verify-after-build` — 开发完，验收一下
 
 开发完成后手动调用，不会自动触发。它会运行项目已有的代码检查和相关测试，用 Playwright 浏览器操作真实页面走受影响的流程，再从改动推导人容易漏测的边界场景，最后给一个 `PASS` / `FAIL` / `BLOCKED` / `INCONCLUSIVE` 的结论。证据默认存到 `D:\verification-artifacts\<项目>\<时间戳>`。加上「发现问题就修并复测」可让这次运行包含修复。
@@ -70,6 +80,11 @@ skills/
   plain/SKILL.md
   catchup/SKILL.md
   verify-after-build/SKILL.md
+  code-review-expert/
+    SKILL.md
+    README.md
+    agents/agent.yaml
+    references/*.md
 ```
 
-注意：插件提供的命令带插件名前缀，所以是 `/multitasking:plain`、`/multitasking:catchup`、`/multitasking:verify-after-build`。想省前缀，把 `skills/` 下的目录直接放进 `~/.claude/skills/` 即可变成裸 `/plain`、`/catchup`、`/verify-after-build`。
+注意：插件提供的命令带插件名前缀，所以是 `/multitasking:plain`、`/multitasking:catchup`、`/multitasking:verify-after-build`、`/multitasking:code-review-expert`。想省前缀，把 `skills/` 下的目录直接放进 `~/.claude/skills/` 即可变成裸 `/plain`、`/catchup`、`/verify-after-build`、`/code-review-expert`。
