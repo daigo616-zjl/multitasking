@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "multitasking",
-      "description": "Plain-language restatement and window catch-up commands for running several Claude Code sessions in parallel",
+      "description": "Plain-language restatement, window catch-up, and post-change browser verification for people running several Claude Code sessions in parallel",
       "author": {
         "name": "Zjl"
       },
