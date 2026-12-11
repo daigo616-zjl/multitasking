@@ -54,6 +54,21 @@ claude plugin install multitasking@multitasking --scope user
 
 > 注意：Claude Code 已内置 `/code-review`，两者都审同一个 diff 时会给出重叠结论，同一次改动跑一个就行。
 
+### `/multitasking:deep-review` — 不敢信这个改动，深审一遍
+
+只能手动调用。适合发版前、或你自己都觉得有坑的小 diff——那种 grep 看着没问题、但你心里没底的改动。
+
+它不问「代码写得好不好」，只问两件事：这个改动**为什么是安全的**，以及**它会在哪里坏掉**。
+
+1. 先找出「安全只因为这一个事实」，按证据阶梯往上推：只是声称 → 引到 `file:line` → 推演走不通 → 写脚本调真实代码跑通 → 在跑起来的应用里复现。推不到第 3 级就标 `unproven`，并说清什么能证明它。
+2. 再派审查者去攻破。每条问题必须附命令和真实输出，跑不出来的直接丢掉。加 `--deep` 才并发多派（用当前会话的模型，新上下文保证独立），默认单线程更快。
+3. 复审时每条命令重跑一遍，只留跑得出的，合并同根因。如果某条发现和「安全事实」冲突，必须说清是谁错了——这个冲突通常是整份审查里最值钱的产出。
+4. 项目根本跑不起来（没测试、没构建、没解释器）时直接报 `blocked` 停下，不会退化成「读一遍然后写份像模像样的报告」。
+
+和 `code-review-expert` 的分工：那个是分钟级的快扫（读 diff 套 checklist），这个是十几分钟起步、真的要执行代码的深审。**两者跑一个，别连着跑**，结论会重叠。
+
+来源是 [`cursor/plugins`](https://github.com/cursor/plugins/tree/main/pstack/skills) 里的 `blast-radius` 和 `interrogate` 合并改写（该仓库无 LICENSE 文件，上游原文只作参考）。改动汇总见 [该 skill 的 README](skills/deep-review/README.md)。
+
 ### `/multitasking:verify-after-build` — 开发完，验收一下
 
 开发完成后手动调用，不会自动触发。它会运行项目已有的代码检查和相关测试，用 Playwright 浏览器操作真实页面走受影响的流程，再从改动推导人容易漏测的边界场景，最后给一个 `PASS` / `FAIL` / `BLOCKED` / `INCONCLUSIVE` 的结论。证据默认存到 `D:\verification-artifacts\<项目>\<时间戳>`。加上「发现问题就修并复测」可让这次运行包含修复。
@@ -83,6 +98,9 @@ skills/
     README.md
     agents/agent.yaml
     references/*.md
+  deep-review/
+    SKILL.md
+    README.md
 ```
 
-注意：插件提供的命令带插件名前缀，所以是 `/multitasking:plain`、`/multitasking:catchup`、`/multitasking:verify-after-build`、`/multitasking:code-review-expert`。想省前缀，把 `skills/` 下的目录直接放进 `~/.claude/skills/` 即可变成裸 `/plain`、`/catchup`、`/verify-after-build`、`/code-review-expert`。
+注意：插件提供的命令带插件名前缀，所以是 `/multitasking:plain`、`/multitasking:catchup`、`/multitasking:verify-after-build`、`/multitasking:code-review-expert`、`/multitasking:deep-review`。想省前缀，把 `skills/` 下的目录直接放进 `~/.claude/skills/` 即可变成裸 `/plain`、`/catchup`、`/verify-after-build`、`/code-review-expert`、`/deep-review`。
