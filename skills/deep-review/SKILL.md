@@ -1,14 +1,12 @@
 ---
 name: deep-review
-description: Deep review of a change before it ships. Runs a fast checklist pass first, then proves the safety fact, then attacks it with independent reviewers where every finding must be shown by a run. Use for "deep review", "what could this break", "I don't trust this diff".
+description: Deep review of a change before it ships. Finds the fact its safety depends on and proves it, then attacks it from independent reviewers where every finding must be shown by a run. Use for "deep review", "what could this break", "I don't trust this diff".
 disable-model-invocation: true
 ---
 
 # Deep review
 
 Run only on explicit invocation. Report findings; do not apply fixes unless the user asks in this run.
-
-This is one pipeline, not a choice: a quick pass finds suspects cheaply, then the deep pass proves or kills them. Skipping the quick pass aims the deep work at the wrong places. Stopping at the quick pass leaves every finding unproven. Run both, in this order.
 
 This review exists because a writeup that sounds right is worthless: it reads as convincing whether or not it is true. So nothing here counts until it has been run. A finding without a command and its output is not a finding. A safety claim without evidence past "I read the code" is not a claim.
 
@@ -20,30 +18,9 @@ Scope: what the user names. Otherwise the branch diff from its merge base with t
 - Restate the intent in one sentence, from the request, the commits and the PR description. If the intent is unclear, ask instead of guessing — every finding is judged against the intent.
 - List what the change adds, modifies and deletes, including what the diff does not spell out (renamed behavior, changed defaults, dropped fallbacks).
 
-## Stage 1 — Quick pass (minutes)
+## Stage 1 — Find the safety fact, then prove it
 
-Read the diff and apply the checklists in `../code-review-expert/references/`:
-
-- `solid-checklist.md` — responsibility, coupling, extension points
-- `security-checklist.md` — injection, authz, secrets, races, TOCTOU
-- `code-quality-checklist.md` — error handling, performance, boundaries
-
-Do not run code in this stage. The goal is coverage, not proof.
-
-Produce a candidate list. Each candidate gets:
-
-- `path:line`
-- the rule or smell it breaks
-- a one-line trigger — the input or state that would expose it
-- a provisional P0–P3
-
-Mark the whole list **unverified**. These are suspects, not findings. Expect most of them to die in Stage 4; a checklist hit that survives is the exception, not the rule.
-
-If the user already ran `code-review-expert` in this session, take its findings as the candidate list instead of redoing the pass, and say so.
-
-## Stage 2 — Find the safety fact, then prove it
-
-Most changes that look risky are safe because of a single fact, for example "this path only drops already-dead cache entries". Find that fact. If it holds, most of the alarming cases clear at once. Spend the time here, not on a long list of maybes.
+Most changes that look risky are safe because of a single fact, for example "this path only drops already-dead cache entries". Find that fact. If it holds, most of the alarming cases clear at once. Spend the time here.
 
 Push each fact the change's safety depends on as far down this ladder as is cheap, and say where it stopped:
 
@@ -56,7 +33,6 @@ Push each fact the change's safety depends on as far down this ladder as is chea
 Step 4 is usually one small script importing the same dependency the app ships, calling the exact function you are worried about.
 
 Look where search stops:
-
 - Read the source of the library you call, at the version actually pinned, plus any local patch.
 - Follow what a symbol search misses: the JSON an API returns, a DB column, a wire format, another language reading the same bytes, a feature flag, code three hops downstream.
 - Work out when things run: event loop ordering, teardown and unmount, retries, cancellation.
@@ -64,31 +40,30 @@ Look where search stops:
 
 If you cannot get the fact to step 3 or better, write **unproven** and say what would prove it.
 
-## Stage 3 — Attack it
+## Stage 2 — Attack it
 
 Run this stage yourself in the default mode. Run it as a fan-out when the user passes `--deep`, or when the diff is large enough that one reader cannot hold it.
 
 Fan-out rules:
-
 - Spawn reviewers with `Agent`, `subagent_type: "general-purpose"`, and no model override — they run on this session's model. Do not select models; there is nothing to choose between here.
-- Independence comes from a fresh context, not a different model. Give each reviewer the scope, the intent, the candidate list and a different opening question, so they do not all walk the same path. Two reviewers minimum.
+- Independence comes from a fresh context, not a different model. Give each reviewer the scope, the intent and a different opening question, so they do not all walk the same path. Two reviewers minimum.
 - Reviewers that write repro scripts get `isolation: "worktree"`, so their scratch files never touch the working tree.
 - Send them in one message so they run concurrently.
 
 Reviewer brief:
 
-> Break this change. The candidate list you were given is unproven — treat each entry as a lead, not a finding, and add angles it misses. Prove each finding with a run against the real code — a failing test, a repro script, or command output showing wrong behavior. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run: style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
+> Break this change. Prove each finding with a run against the real code — a failing test, a repro script, or command output showing wrong behavior. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run: style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
 
 A reviewer that cannot run code has nothing to report — stop that reviewer rather than let it substitute reading for running.
 
-## Stage 4 — Verify, drop, reconcile
+## Stage 3 — Verify and reconcile
 
-- Rerun every finding's command yourself, whether it came from the quick pass or a reviewer. Keep it only if the output shows the failure. Drop the rest and count them.
+- Rerun every finding's command yourself. Keep it only if the output shows the failure. Drop the rest and count them.
 - Merge findings that share a root cause into one.
-- **Reconcile against Stage 2.** If a verified finding contradicts the safety fact, one of them is wrong. Say which, and prove it. This contradiction is the most valuable thing the review can produce — do not paper over it by listing both.
+- **Reconcile against Stage 1.** If a verified finding contradicts the safety fact, one of them is wrong. Say which, and prove it. This contradiction is the most valuable thing the review can produce — do not paper over it by listing both.
 - When the change cannot be run at all — no test runner, no build, no interpreter for the language — report **blocked** and stop. Do not degrade into a read-only writeup; that is the failure mode this skill exists to avoid.
 
-## Stage 5 — Report
+## Stage 4 — Report
 
 ```markdown
 ## Deep review
@@ -96,15 +71,12 @@ A reviewer that cannot run code has nothing to report — stop that reviewer rat
 **Scope**: <base> → <head>, plus N uncommitted files
 **Intent**: <the one-sentence restatement>
 
-### Quick pass
-<N candidates (P0: _, P1: _, P2: _, P3: _), M survived verification>
-
 ### The safety fact
 <the fact, where it stopped on the ladder (1–5), and its proof — command and output>
 <"unproven" plus what would prove it, when it did not reach 3>
 
 ### Verified findings
-1. **P1** — <what breaks, in one line>  [quick pass | reviewer]
+1. **P1** — <what breaks, in one line>
    - Where: `path:line`
    - Trigger: <the inputs or state that cause it>
    - Proof: `<command>` → <the output that shows it>
@@ -118,7 +90,7 @@ A reviewer that cannot run code has nothing to report — stop that reviewer rat
 <what was checked and is fine, with the reason — short bullets>
 
 ### Dropped
-<count and why — e.g. "9 quick-pass candidates: reproduced nothing, 2 reviewer leads: needed a future change to matter">
+<count and why — e.g. "3: reproduced nothing, 1: needs a future change to matter">
 
 ### Before you merge
 <the cheapest test or repro that catches the real bug — include the script>
@@ -139,6 +111,6 @@ After the report, ask whether to fix. If the user wants fixes verified in the sa
 
 ## Relationship to `code-review-expert`
 
-Deep review runs that skill's checklist pass as Stage 1, then keeps going where the fast pass stops: proving, dropping, and attacking. Running both separately would apply the same checklists twice and then count the same suspects twice.
+Separate skills, separate invocations. `code-review-expert` reads the diff and applies checklists in minutes, with no execution. This one is for the diff you do not trust or the change going to production: it runs code, costs tens of minutes, and can come back blocked.
 
-Use `code-review-expert` alone only when minutes matter and you will not act on unproven findings.
+This skill does not run the checklist pass. Do not silently substitute reading the diff for Stage 1 or Stage 2 — if you cannot run the code, report **blocked**. If the user wants both passes, they invoke both, in whichever order they choose.
