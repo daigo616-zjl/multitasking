@@ -1,6 +1,7 @@
 ---
 name: code-review-expert
-description: Expert code review of current git changes with a senior engineer lens. Detects SOLID violations, security risks, race conditions, and proposes actionable improvements. Use when the user asks for a review, before opening or merging a PR, or on `/code-review-expert`.
+description: Expert code review of current git changes with a senior engineer lens. Detects SOLID violations, security risks, race conditions, and proposes actionable improvements.
+disable-model-invocation: true
 ---
 
 # Code Review Expert

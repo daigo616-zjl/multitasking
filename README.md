@@ -48,9 +48,7 @@ claude plugin install multitasking@multitasking --scope user
 
 ### `/multitasking:code-review-expert` — 提交前或开 PR 前，让资深工程师过一遍
 
-审当前 git 改动（含暂存和未跟踪文件），按 P0–P3 分级汇报：架构 / SOLID 违规、死代码和删除计划、安全与并发风险（注入、越权、密钥泄漏、竞态、TOCTOU）、错误处理和性能、边界条件。每条问题都落到 `path:line` 并给出具体触发场景；默认只审不改，问过你之后才动手。
-
-也可以直接说「review 一下我的改动」「开 PR 前帮我看看」。
+只能手动调用，不会自动触发。审当前 git 改动（含暂存和未跟踪文件），按 P0–P3 分级汇报：架构 / SOLID 违规、死代码和删除计划、安全与并发风险（注入、越权、密钥泄漏、竞态、TOCTOU）、错误处理和性能、边界条件。每条问题都落到 `path:line` 并给出具体触发场景；默认只审不改，问过你之后才动手。
 
 厂商自上游 [`sanyuan0704/sanyuan-skills`](https://github.com/sanyuan0704/sanyuan-skills)，源码在本仓库 `skills/code-review-expert/` 下，可直接改。改动汇总见 [该 skill 的 README](skills/code-review-expert/README.md)。
 

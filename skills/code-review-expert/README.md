@@ -10,7 +10,7 @@ Vendored from [`sanyuan0704/sanyuan-skills`](https://github.com/sanyuan0704/sany
 /multitasking:code-review-expert
 ```
 
-Or just ask: "review my changes", "review this diff before I open the PR".
+Manual invocation only (`disable-model-invocation: true`) — the model will not load it on its own from phrases like "review my changes"; type the command.
 
 Reviews the current git changes by default. Give it a commit range, branch, PR number or path to scope it.
 
