@@ -46,6 +46,18 @@ claude plugin install multitasking@multitasking --scope user
 你说"继续"时我会做的事
 ```
 
+### `$verify-after-build`（Codex）
+
+开发完成后手动调用。它会运行项目已有的代码检查和相关测试，操作真实浏览器验证受影响的流程，并从改动推导容易漏测的边界场景。证据默认存到 `D:\verification-artifacts`。加上「发现问题就修并复测」可让这次运行包含修复。
+
+安装或更新时，从仓库根目录运行以下 PowerShell 命令。
+
+```powershell
+$skillPath = Join-Path $env:USERPROFILE '.codex\skills\verify-after-build'
+New-Item -ItemType Directory -Path $skillPath -Force | Out-Null
+Copy-Item -Path '.\skills\verify-after-build\*' -Destination $skillPath -Recurse -Force
+```
+
 ## 目录结构
 
 ```
@@ -55,6 +67,7 @@ claude plugin install multitasking@multitasking --scope user
 skills/
   plain/SKILL.md
   catchup/SKILL.md
+  verify-after-build/SKILL.md
 ```
 
 注意：插件提供的命令带插件名前缀，所以是 `/multitasking:plain`、`/multitasking:catchup`。想省前缀，把 `skills/` 下的两个目录直接放进 `~/.claude/skills/` 即可变成裸 `/plain`、`/catchup`。
